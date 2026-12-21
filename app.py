@@ -239,6 +239,35 @@ def create_account(emp_id):
     return redirect(url_for("profile", emp_id=emp_id))
 
 
+@app.route("/password", methods=["GET", "POST"])
+def change_password():
+    if request.method == "POST":
+        current, new = request.form.get("current", ""), request.form.get("password", "")
+        row = query("SELECT password_hash FROM users WHERE id=%s", (g.user["id"],), one=True)
+        if not row or not check_password_hash(row["password_hash"], current):
+            flash("Current password is incorrect.")
+        elif len(new) < 8 or new != request.form.get("confirm"):
+            flash("New passwords must match and have at least 8 characters.")
+        else:
+            query("UPDATE users SET password_hash=%s WHERE id=%s", (generate_password_hash(new), g.user["id"]))
+            audit("Changed own password")
+            flash("Password changed.")
+    return render_template("password.html")
+
+
+@app.route("/reset-password/<int:emp_id>", methods=["POST"])
+@roles("admin")
+def reset_password(emp_id):
+    password = request.form.get("password", "")
+    if len(password) < 8:
+        flash("Use a password of at least 8 characters.")
+    elif query("UPDATE users SET password_hash=%s WHERE employee_id=%s",
+               (generate_password_hash(password), emp_id)):
+        audit(f"Reset password for employee #{emp_id}")
+        flash("Password reset.")
+    return redirect(url_for("profile", emp_id=emp_id))
+
+
 @app.route("/attendance", methods=["POST"])
 def attendance():
     emp_id = g.user["employee_id"] or abort(403)

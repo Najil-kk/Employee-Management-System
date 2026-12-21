@@ -59,3 +59,8 @@ def test_health_db_down(monkeypatch):
         raise RuntimeError("down")
     monkeypatch.setattr(m, "get_connection", boom)
     assert m.app.test_client().get("/health").status_code == 503
+
+
+def test_employee_cannot_reset_others(monkeypatch):
+    client, _ = make_client(monkeypatch, "employee")
+    assert client.post("/reset-password/1", data=FORM).status_code == 403

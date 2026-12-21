@@ -11,6 +11,7 @@
 {% if g.user.role in ['admin','hr'] %}<a href="/leaves">Leave requests</a><a href="/export.csv">Export to Excel (CSV)</a>{% endif %}
 {% if g.user.employee_id %}<a href="/employee/{{ g.user.employee_id }}">My profile</a>{% endif %}
 {% if g.user.role == 'admin' %}<a href="/audit">Audit log</a>{% endif %}
+<a href="/password">Change password</a>
 <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-link p-0">Log out</button></form>
 </nav>{% endif %}
 <main class="flex-grow-1 p-3 p-md-4" style="min-width:0">
