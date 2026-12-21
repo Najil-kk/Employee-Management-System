@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+<div class="row g-3">
+{% for label, value in [('Active', counts.get('active',0)), ('Inactive', counts.get('inactive',0)), ('Pending leave', pending)] %}
+<div class="col-4"><div class="box mb-0">{{ label }}<div class="h3 mb-0">{{ value }}</div></div></div>{% endfor %}</div>
+<div class="box mt-3"><h2 class="h5">Employees by department</h2>
+{% for d in departments %}<div class="d-flex gap-2 align-items-center"><span style="width:130px">{{ d.department }}</span>
+<div class="progress flex-grow-1"><div class="progress-bar bg-success" style="width:{{ 100*d.total/counts.get('active',1) }}%"></div></div>{{ d.total }}</div>{% endfor %}</div>
+<form class="box row g-2 mx-0" method="post" action="{{ '/update/%d'|format(emp.id) if emp else '/add' }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><h2 class="h5">{{ 'Edit' if emp else 'Add' }} employee</h2>
+{% for field in ['name','email','department','position','salary'] %}<div class="col-md-4"><input class="form-control" name="{{ field }}" placeholder="{{ field|capitalize }}" type="{{ 'email' if field=='email' else 'number' if field=='salary' else 'text' }}" step="0.01" value="{{ emp[field] if emp else '' }}" required></div>{% endfor %}
+<div class="col-md-4"><button class="btn btn-primary w-100">Save employee</button></div></form>
+<div class="box"><form class="row g-2 mb-3"><div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name, email, department"></div>
+<div class="col-md-3"><select class="form-select" name="status">{% for s in ['active','inactive'] %}<option {% if s==status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><button class="btn btn-outline-secondary w-100">Search</button></div></form>
+<div class="table-responsive"><table class="table align-middle"><tr><th>Name</th><th>Department</th><th>Position</th><th>Salary</th><th></th></tr>
+{% for e in employees %}<tr><td><a href="/employee/{{ e.id }}">{{ e.name }}</a><br><small>{{ e.email }}</small></td><td>{{ e.department }}</td><td>{{ e.position }}</td><td>{{ e.salary }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="/edit/{{ e.id }}">Edit</a>
+<form class="d-inline" method="post" action="/delete/{{ e.id }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-sm btn-outline-danger">{{ 'Deactivate' if status=='active' else 'Activate' }}</button></form></td></tr>
+{% else %}<tr><td colspan="5">No employees found.</td></tr>{% endfor %}</table></div>
+{% if page > 1 %}<a href="?q={{ q|urlencode }}&status={{ status }}&page={{ page-1 }}">Previous</a>{% endif %}
+{% if more %}<a class="ms-3" href="?q={{ q|urlencode }}&status={{ status }}&page={{ page+1 }}">Next</a>{% endif %}</div>{% endblock %}

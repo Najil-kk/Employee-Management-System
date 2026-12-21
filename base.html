@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>EMS</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>body{background:#f4f6f6}.side{background:#12343b}.side a,.side button{color:#fff;text-decoration:none}
+.box{background:#fff;border:1px solid #dde3e3;border-radius:10px;padding:1.25rem;margin-bottom:1rem}
+.btn-primary{--bs-btn-bg:#0f766e;--bs-btn-border-color:#0f766e;--bs-btn-hover-bg:#115e59}
+@media(min-width:768px){.side{width:220px;min-height:100vh}}</style></head>
+<body><div class="d-md-flex">
+{% if g.user %}<nav class="side p-3 d-flex flex-md-column gap-3 flex-wrap">
+<strong class="text-white">Employee system</strong><a href="/">Home</a>
+{% if g.user.role in ['admin','hr'] %}<a href="/leaves">Leave requests</a><a href="/export.csv">Export to Excel (CSV)</a>{% endif %}
+{% if g.user.employee_id %}<a href="/employee/{{ g.user.employee_id }}">My profile</a>{% endif %}
+{% if g.user.role == 'admin' %}<a href="/audit">Audit log</a>{% endif %}
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-link p-0">Log out</button></form>
+</nav>{% endif %}
+<main class="flex-grow-1 p-3 p-md-4" style="min-width:0">
+{% for m in get_flashed_messages() %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}</main></div></body></html>

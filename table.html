@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<div class="box"><h1 class="h4">{{ title }}</h1><div class="table-responsive"><table class="table">
+<tr>{% for c in columns %}<th>{{ c.replace('_',' ')|capitalize }}</th>{% endfor %}<th></th></tr>
+{% for r in rows %}<tr>{% for c in columns %}<td>{{ r[c] }}</td>{% endfor %}<td class="text-nowrap">
+{% if decide and r.status=='pending' %}{% for d,l in [('approved','Approve'),('rejected','Reject')] %}<form class="d-inline" method="post" action="/leave/{{ r.id }}/{{ d }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-sm btn-outline-secondary">{{ l }}</button></form> {% endfor %}{% endif %}</td></tr>{% endfor %}</table></div></div>{% endblock %}

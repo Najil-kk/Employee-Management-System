@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<div class="box mx-auto mt-5" style="max-width:360px"><h1 class="h4">Log in</h1>
+<form method="post" class="d-grid gap-3"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input class="form-control" type="email" name="email" placeholder="Email" required>
+<input class="form-control" type="password" name="password" placeholder="Password" required>
+<button class="btn btn-primary">Log in</button></form></div>{% endblock %}
